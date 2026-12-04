@@ -271,13 +271,14 @@ function SubwayMap({}) {
         };
     }, [updateZoom]);
 
+    const baseStationSize = useMemo(() => (svgDimensions === null ? null : svgDimensions.y / 275), [svgDimensions]);
+
     const getStationSize = useCallback(
         (scaleStation, boardings) => {
-            const baseSize = svgDimensions.y / 275;
-            const scaleBaseSize = baseSize / 3;
-            return scaleStation ? Math.sqrt(boardings / MIN_BOARDINGS) * scaleBaseSize : baseSize;
+            const scaleBaseSize = baseStationSize / 3;
+            return scaleStation ? Math.sqrt(boardings / MIN_BOARDINGS) * scaleBaseSize : baseStationSize;
         },
-        [svgDimensions],
+        [baseStationSize],
     );
 
     useEffect(() => {
@@ -319,7 +320,7 @@ function SubwayMap({}) {
             if (highlight === null) {
                 return {
                     ...segment,
-                    useShadow: false,
+                    useShadow: segment.line.includes(lineHover),
                     highlightColor: null,
                     drawSegment: true,
                 };
@@ -329,27 +330,34 @@ function SubwayMap({}) {
                 const segmentServiceLabel = SERVICES[service][subservice].servicePatterns[pattern].route.find(
                     ({serviceSegment}) => serviceSegment === attributes.service_segment,
                 );
-                attributes.service = segmentServiceLabel ? segmentServiceLabel.type : null;
+                attributes.service = segmentServiceLabel ? [segmentServiceLabel.type] : [null];
             }
-            const segmentHiglightBucket = highlight.getBucket(attributes[highlight.attribute]);
-            if (segmentHiglightBucket !== null) {
-                if (highlightLengths[segmentHiglightBucket] === undefined) {
-                    highlightLengths[segmentHiglightBucket] = segment.length;
+            const segmentHiglightBuckets = attributes[highlight.attribute]?.map((value) => highlight.getBucket(value));
+            if (segmentHiglightBuckets !== null) {
+                for (const bucket of segmentHiglightBuckets) {
+                    if (highlightLengths[bucket] === undefined) {
+                        highlightLengths[bucket] = segment.length;
+                    } else {
+                        // TODO could use sumPrecise, but probably not necessary
+                        highlightLengths[bucket] += segment.length;
+                    }
+                }
+                if (highlightLengths.total === undefined) {
+                    highlightLengths.total = segment.length;
                 } else {
-                    // TODO could use sumPrecise, but probably not necessary
-                    highlightLengths[segmentHiglightBucket] += segment.length;
+                    highlightLengths.total += segment.length;
                 }
             }
             return {
                 ...segment,
                 useShadow:
-                    segment.lines.includes(lineHover) ||
-                    (segmentHiglightBucket !== null && highlight.highlightValue !== null && highlight.highlightValue === segmentHiglightBucket),
-                highlightColor: highlight.getColor(segmentHiglightBucket),
-                drawSegment: !highlightHiddenLabels.has(segmentHiglightBucket),
+                    segment.line.includes(lineHover) ||
+                    (segmentHiglightBuckets !== null && highlight.highlightValue !== null && segmentHiglightBuckets.includes(highlight.highlightValue)),
+                highlightColors: segmentHiglightBuckets?.map((bucket) => highlight.getColor(bucket)),
+                drawSegment: new Set(segmentHiglightBuckets).difference(new Set(highlightHiddenLabels)).size > 0,
             };
         });
-    if(highlight){
+    if (highlight) {
         highlight.highlightLengths = highlightLengths;
     }
 
@@ -421,9 +429,9 @@ function SubwayMap({}) {
                                 id={segment.id}
                                 d={segment.d}
                                 baseWidth={svgDimensions.y / 500}
-                                highlightColor={segment.highlightColor}
+                                highlightColors={segment.highlightColors}
                                 useShadow={segment.useShadow}
-                                setLineHover={(tr) => setLineHover(tr ? segment.lines[0] : null)}
+                                setLineHover={(tr) => setLineHover(tr ? segment.line[0] : null)}
                             />
                         ))}
                     {!hide &&
@@ -433,20 +441,23 @@ function SubwayMap({}) {
                             if (scale) {
                                 // TODO updated conditions - something related to zoom and closeness of dots
                                 const {coordinates} = stationObject;
+                                const selected = station === identifier;
                                 // Iterate through the platform sets, take the first value which is not undefined. We should never see more than one defined value here.
-                                const fill =
-                                    PS_COLORS[
-                                        stopsMap === null
-                                            ? undefined
-                                            : Object.keys(stationObject.platformSets)
-                                                  .map((psIdentifier) => stopsMap[psIdentifier])
-                                                  .reduce((acc2, f) => (acc2 === undefined ? f : acc2), undefined)
-                                    ].color;
+                                const fill = selected
+                                    ? PS_COLORS.true.color
+                                    : PS_COLORS[
+                                          stopsMap === null
+                                              ? undefined
+                                              : Object.keys(stationObject.platformSets)
+                                                    .map((psIdentifier) => stopsMap[psIdentifier])
+                                                    .reduce((acc2, f) => (acc2 === undefined ? f : acc2), undefined)
+                                      ].color;
                                 const onClickPs = Object.keys(stationObject.platformSets)[0];
                                 acc.push(
                                     <MapDot
                                         key={identifier}
                                         fill={fill}
+                                        circle={selected && size < baseStationSize ? baseStationSize * 1.5 : null}
                                         size={size}
                                         coordinates={coordinates}
                                         setPsHover={(tr) => setPsHover([tr ? identifier : null, true])}
@@ -459,12 +470,13 @@ function SubwayMap({}) {
                             } else {
                                 for (const [psIdentifier, psObject] of Object.entries(stationObject.platformSets)) {
                                     const {coordinates} = psObject;
-                                    const fill = stopsMap === null ? PS_COLORS.undefined.color : PS_COLORS[stopsMap[psIdentifier]].color;
+                                    const selected = ps === psIdentifier;
+                                    const fill = selected ? PS_COLORS.true.color : PS_COLORS[stopsMap === null ? undefined : stopsMap[psIdentifier]].color;
                                     acc.push(
                                         <MapDot
                                             key={psIdentifier}
                                             fill={fill}
-                                            size={size}
+                                            size={size * (selected ? 2 : 1)}
                                             coordinates={coordinates}
                                             setPsHover={(tr) => setPsHover([tr ? psIdentifier : null, false])}
                                             setFocus={() => {
@@ -574,56 +586,80 @@ const TrackSegmentPath = styled.path`
     cursor: default;
 `;
 
-function TrackSegmentSvg({id, d, baseWidth, highlightColor, useShadow, setLineHover}) {
-    const {stroke, opacity} = highlightColor ?? {stroke: "#9c9c9c", opacity: "1"};
-    if (stroke === undefined) {
-        throw new Error(`Track segment ${id} stroke is undefined`);
-    }
+function TrackSegmentSvg({id, d, baseWidth, highlightColors, useShadow, setLineHover}) {
+    const strokes = highlightColors ?? ["#9c9c9c"];
+    // TODO make dynamic?
+    const opacity = "1";
     //const style = useShadow ? {filter: `drop-shadow(-${shadowSize} -${shadowSize} ${shadowColor}) drop-shadow(${shadowSize} -${shadowSize} ${shadowColor}) drop-shadow(${shadowSize} ${shadowSize} ${shadowColor}) drop-shadow(-${shadowSize} ${shadowSize} ${shadowColor})`} : {}
+    const gradientId = `gradient${id}`;
     return (
-        <TrackSegmentPath
-            title={id}
-            fill="none"
-            stroke={stroke}
-            strokeOpacity={opacity}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeMiterlimit="10"
-            strokeWidth={useShadow ? baseWidth * 2 : baseWidth}
-            d={d}
-            onMouseDown={(e) => {
-                e.stopPropagation();
-            }}
-            onMouseEnter={() => {
-                setLineHover(true);
-            }}
-            onMouseLeave={() => {
-                setLineHover(false);
-            }}
-        />
+        <>
+            {strokes.length > 1 && (
+                <defs>
+                    <linearGradient id={gradientId} spreadMethod="repeat" gradientUnits="userSpaceOnUse" x1="0" x2={strokes.length * 5}>
+                        {strokes.map((stroke, index) => (
+                            <>
+                                <stop offset={`${(index / strokes.length) * 100}%`} stopColor={stroke} />
+                                <stop offset={`${((index + 1) / strokes.length) * 100}%`} stopColor={stroke} />
+                            </>
+                        ))}
+                    </linearGradient>
+                </defs>
+            )}
+            <TrackSegmentPath
+                title={id}
+                fill="none"
+                stroke={strokes.length > 1 ? `url(#${gradientId})` : strokes[0]}
+                strokeOpacity={opacity}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeMiterlimit="10"
+                strokeWidth={useShadow ? baseWidth * 2 : baseWidth}
+                d={d}
+                onMouseDown={(e) => {
+                    e.stopPropagation();
+                }}
+                onMouseEnter={() => {
+                    setLineHover(true);
+                }}
+                onMouseLeave={() => {
+                    setLineHover(false);
+                }}
+            />
+        </>
     );
 }
 
-function MapDot({fill, size, coordinates, setPsHover, setFocus}) {
+const CircleEllipse = styled.circle`
+    fill: none;
+    cursor: default;
+    stroke: rgb(255, 0, 0);
+    stroke-width: 5px;
+`;
+
+function MapDot({fill, circle, size, coordinates, setPsHover, setFocus}) {
     const {x, y} = coordinates;
     return (
-        <DotEllipse
-            cx={x}
-            cy={y}
-            rx={size}
-            ry={size}
-            fill={fill}
-            onClick={setFocus}
-            onMouseDown={(e) => {
-                e.stopPropagation();
-            }}
-            onMouseEnter={() => {
-                setPsHover(true);
-            }}
-            onMouseLeave={() => {
-                setPsHover(false);
-            }}
-        />
+        // TODO remove if decide not to circle stations
+        <>
+            {circle !== null && <CircleEllipse cx={x} cy={y} r={circle} />}
+            <DotEllipse
+                cx={x}
+                cy={y}
+                r={size}
+                fill={fill}
+                onClick={setFocus}
+                onMouseDown={(e) => {
+                    e.stopPropagation();
+                }}
+                onMouseEnter={() => {
+                    setPsHover(true);
+                }}
+                onMouseLeave={() => {
+                    setPsHover(false);
+                }}
+            />
+        </>
     );
 }
 

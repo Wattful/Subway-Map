@@ -176,7 +176,7 @@ const FlexContainer = styled.span`
         `}
 `;
 
-const DotEllipse = styled.ellipse`
+const DotEllipse = styled.circle`
     fill: ${(props) => props.fill};
     cursor: default;
     stroke: rgb(0, 0, 0);

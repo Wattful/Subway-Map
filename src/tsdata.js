@@ -34,7 +34,7 @@ function fillInSegments(startSegment, endSegment) {
 // A node is the segment before and after a border, such as a junction.
 // This excludes the start segment of the first node and the end segment of the last node.
 // This is a bit counterintuitive, but makes the actual code of assigning the segments simpler and less error-prone.
-function assignAttributes(segmentNodesLists, attrs) {
+function _assignAttributes(segmentNodesLists, attrs, accumulate = false) {
     for (const segmentNodes of segmentNodesLists) {
         let startSegment = null;
         let endSegment = null;
@@ -56,7 +56,21 @@ function assignAttributes(segmentNodesLists, attrs) {
                 throw new Error(`Cannot unambiguously fill in ${startSegment} to ${endSegment}`);
             }
             segments.forEach((segment) => {
-                Object.assign(trackData[segment], attrs);
+                for (const [key, value] of Object.entries(attrs)) {
+                    if (Object.hasOwn(trackData[segment], key)) {
+                        if (accumulate) {
+                            trackData[segment][key].push(value);
+                        } else {
+                            throw new Error(`${trackData[segment].id} already has property ${key}`);
+                        }
+                    } else {
+                        if (accumulate) {
+                            throw new Error(`${trackData[segment].id} does not have property ${key}`);
+                        } else {
+                            trackData[segment][key] = [value];
+                        }
+                    }
+                }
             });
             if (segment2 === null && i !== segmentNodes.length - 1) {
                 throw new Error("Unexpected null segment");
@@ -66,29 +80,36 @@ function assignAttributes(segmentNodesLists, attrs) {
     }
 }
 
-function assignAttributesToLine(line, attrs) {
+function assignAttributes(segmentNodesLists, attrs) {
+    _assignAttributes(segmentNodesLists, attrs, false);
+}
+
+function assignAttributesAccumulate(segmentNodesLists, attrs) {
+    _assignAttributes(segmentNodesLists, attrs, true);
+}
+
+function _assignAttributesToLine(line, attrs, remainder) {
     Object.values(trackData)
-        .filter((segment) => segment.lines?.includes(line))
+        .filter((segment) => segment.line?.includes(line))
         .forEach((segment) => {
-            for (const key of Object.keys(attrs)) {
+            for (const [key, value] of Object.entries(attrs)) {
                 if (Object.hasOwn(segment, key)) {
-                    throw new Error(`${segment.id} already has property ${key}`);
+                    if (!remainder) {
+                        throw new Error(`${segment.id} already has property ${key}`);
+                    }
+                } else {
+                    segment[key] = [value];
                 }
             }
-            Object.assign(segment, attrs);
         });
 }
 
+function assignAttributesToLine(line, attrs) {
+    _assignAttributesToLine(line, attrs, false);
+}
+
 function assignAttributesToLineRemainder(line, attrs) {
-    Object.values(trackData)
-        .filter((segment) => segment.lines?.includes(line))
-        .forEach((segment) => {
-            for (const [key, value] of Object.entries(attrs)) {
-                if (!Object.hasOwn(segment, key)) {
-                    segment[key] = value;
-                }
-            }
-        });
+    _assignAttributesToLine(line, attrs, true);
 }
 
 // ALL NODES ARE NORTH TO SOUTH. This must be maintained for the assignAttributes function to work.
@@ -123,13 +144,15 @@ assignAttributes(
         [queensBlvdLocalSplitN, queensBlvdLocalSplitS],
         [queensBlvdExpressSplitN, queensBlvdExpressSplitS],
         [queensBlvdSSplitN, queensBlvdAstoriaN],
+        [queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS],
         [queensBlvdAstoriaS, queensBlvdBroadway, queensBlvdCrosstown, queensBlvdSixthAvE, queensBlvdSixthAvW],
+        [queensBlvdSixthAvW, queensBlvdEighthAv],
         [queensBlvdEighthAv, queensBlvdS],
     ],
-    {lines: [Line.IND_QUEENS_BOULEVARD_LINE]},
+    {line: Line.IND_QUEENS_BOULEVARD_LINE},
 );
-assignAttributes([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {lines: [Line.IND_QUEENS_BOULEVARD_LINE, Line.BMT_ASTORIA_LINE]});
-assignAttributes([[queensBlvdSixthAvW, queensBlvdEighthAv]], {lines: [Line.IND_QUEENS_BOULEVARD_LINE, Line.IND_SIXTH_AVENUE_LINE]});
+assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {line: Line.BMT_ASTORIA_LINE});
+assignAttributesAccumulate([[queensBlvdSixthAvW, queensBlvdEighthAv]], {line: Line.IND_SIXTH_AVENUE_LINE});
 
 // TODO lol
 assignAttributes([[queensBlvdN, queensBlvdArcherAv]], {total_tracks: 4, used_tracks: 2, unused_tracks: 2});
@@ -137,12 +160,13 @@ assignAttributes(
     [
         [queensBlvdArcherAv, queensBlvdNSplitS],
         [queensBlvdSSplitN, queensBlvdAstoriaN],
+        [queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS],
         [queensBlvdAstoriaS, queensBlvdBroadway, queensBlvdCrosstown],
     ],
     {total_tracks: 4, used_tracks: 4, unused_tracks: 0},
 );
-assignAttributes([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdQueensPlazaN]], {total_tracks: 7, used_tracks: 6, unused_tracks: 1});
-assignAttributes([[queensBlvdQueensPlazaN, queensBlvdAstoriaS]], {total_tracks: 6, used_tracks: 6, unused_tracks: 0});
+assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdQueensPlazaN]], {total_tracks: 3, used_tracks: 2, unused_tracks: 1});
+assignAttributesAccumulate([[queensBlvdQueensPlazaN, queensBlvdAstoriaS]], {total_tracks: 2, used_tracks: 2, unused_tracks: 0});
 assignAttributesToLineRemainder(Line.IND_QUEENS_BOULEVARD_LINE, {total_tracks: 2, used_tracks: 2, unused_tracks: 0});
 
 // TODO was astoria line opened earlier?
@@ -150,13 +174,17 @@ assignAttributes([[queensBlvdN, queensBlvd169StN]], {opened: DateTime.fromObject
 assignAttributes([[queensBlvd169StN, queensBlvdArcherAv, queensBlvdUnionTpkN]], {opened: DateTime.fromObject({year: 1937, month: 4, day: 24})});
 assignAttributes([[queensBlvdUnionTpkN, queensBlvdRooseveltAvN]], {opened: DateTime.fromObject({year: 1936, month: 12, day: 31})});
 assignAttributesToLineRemainder(Line.IND_QUEENS_BOULEVARD_LINE, {opened: DateTime.fromObject({year: 1933, month: 8, day: 19})});
+assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {opened: DateTime.fromObject({year: 1917, month: 2, day: 1})});
 
 assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {obf: Company.IND});
-assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {type: StructureType.UNDERGROUND}); // TODO ??
+assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {obf: Company.BMT});
+assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {type: StructureType.UNDERGROUND});
+assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {type: StructureType.ELEVATED});
 assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {division: Division.B});
 
 assignAttributes([[queensBlvdN, queensBlvdArcherAv, queensBlvdUnionTpkN]], {signaling: SignalingType.BLOCK});
 assignAttributesToLineRemainder(Line.IND_QUEENS_BOULEVARD_LINE, {signaling: SignalingType.COMMUNICATION_BASED});
+assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {signaling: SignalingType.BLOCK});
 
 // 179th st - archer av junction
 assignAttributes([[queensBlvdN, queensBlvdArcherAv]], {service_segment: "QB1"});
@@ -204,7 +232,7 @@ const bmtArcherAvJunction = [null, 8104065];
 const bmtArcherAvUndergroundElevated = [8104564, 8102849];
 const bmtArcherAvS = [8102849, null]; // Border not well defined, defined as when tracks start curving
 assignAttributes([[archerAvN, indBmtArcherAvS]], {
-    lines: [Line.IND_ARCHER_AVENUE_LINE, Line.BMT_ARCHER_AVENUE_LINE],
+    line: Line.IND_ARCHER_AVENUE_LINE,
     total_tracks: 4,
     used_tracks: 4,
     unused_tracks: 0,
@@ -215,8 +243,9 @@ assignAttributes([[archerAvN, indBmtArcherAvS]], {
     signaling: SignalingType.BLOCK,
     service_segment: "AA1",
 });
+assignAttributesAccumulate([[archerAvN, indBmtArcherAvS]], {line: Line.BMT_ARCHER_AVENUE_LINE});
 assignAttributes([[indArcherAvJunction, indArcherAvS]], {
-    lines: [Line.IND_ARCHER_AVENUE_LINE],
+    line: Line.IND_ARCHER_AVENUE_LINE,
     total_tracks: 2,
     used_tracks: 2,
     unused_tracks: 0,
@@ -228,7 +257,7 @@ assignAttributes([[indArcherAvJunction, indArcherAvS]], {
     service_segment: "AA2",
 });
 assignAttributes([[bmtArcherAvJunction, bmtArcherAvS]], {
-    lines: [Line.BMT_ARCHER_AVENUE_LINE],
+    line: Line.BMT_ARCHER_AVENUE_LINE,
     total_tracks: 2,
     used_tracks: 2,
     unused_tracks: 0,
@@ -251,7 +280,7 @@ const jamaica2to3Track = [8102931, 8102930];
 const jamaicaVanSiclenAvN = [8100645, 8101152];
 const jamaicaCanarsie = [8102928, 8103982]; // and this?
 const jamaicaBroadwayJunctionS = [8100402, 8102505];
-const jamaicaGatesAvN = [8102386, 8102497];
+const jamaicaGatesAvN = [8102497, 8102386];
 const jamaicaLexingtonAv = [8101428, 8100690];
 const jamaicaMyrtleAv = [8102697, 8104712];
 const jamaicaMyrtleAvS = [8101769, 8101833];
@@ -259,7 +288,7 @@ const jamaicaMarcyAvN = [8101246, 8102495];
 const jamaica3to2Track = [8101739, 8103228];
 const jamaicaS = [306952, null]; // Arbitrary
 assignAttributes([[jamaicaN, jamaicaMyrtleAv, jamaicaS]], {
-    lines: [Line.BMT_JAMAICA_LINE],
+    line: Line.BMT_JAMAICA_LINE,
     type: StructureType.ELEVATED,
     division: Division.B,
     signaling: SignalingType.BLOCK,
@@ -291,7 +320,7 @@ const myrtleWyckoffN = [8102702, 8102704];
 const myrtleFreshPondS = [8107876, 8107877];
 const myrtleS = [8104026, null];
 assignAttributes([[myrtleN, myrtleS]], {
-    lines: [Line.BMT_MYRTLE_AVENUE_LINE],
+    line: Line.BMT_MYRTLE_AVENUE_LINE,
     division: Division.B,
     signaling: SignalingType.BLOCK,
     obf: Company.BMT,
@@ -314,7 +343,7 @@ const nassauChambersS = [8103882, 8103883];
 const nassauBroadS = [8103307, 2];
 const nassauS = [2, null];
 assignAttributes([[nassauN, nassauEssexS, nassauS]], {
-    lines: [Line.BMT_NASSAU_STREET_LINE],
+    line: Line.BMT_NASSAU_STREET_LINE,
     division: Division.B,
     signaling: SignalingType.BLOCK,
     obf: Company.BMT,
@@ -373,15 +402,16 @@ assignAttributes(
         [sixthEighthS, sixthMainBranchS],
         [sixthMBranchN, sixthMBranchS],
     ],
-    {lines: [Line.IND_SIXTH_AVENUE_LINE]},
+    {line: Line.IND_SIXTH_AVENUE_LINE},
 );
 assignAttributes([[sixthEighthN, sixthEighthS]], {
-    lines: [Line.IND_EIGHTH_AVENUE_LINE, Line.IND_SIXTH_AVENUE_LINE],
+    line: Line.IND_EIGHTH_AVENUE_LINE,
     total_tracks: 8,
     used_tracks: 8,
     unused_tracks: 0,
     opened: DateTime.fromObject({year: 1932, month: 9, day: 10}),
 });
+assignAttributesAccumulate([[sixthEighthN, sixthEighthS]], {line: Line.IND_SIXTH_AVENUE_LINE});
 assignAttributesToLineRemainder(Line.IND_SIXTH_AVENUE_LINE, {
     division: Division.B,
     signaling: SignalingType.BLOCK,
@@ -460,18 +490,19 @@ assignAttributes(
         [ind63SN, ind63SS],
     ],
     {
-        lines: [Line.IND_63RD_STREET_LINE],
+        line: Line.IND_63RD_STREET_LINE,
         total_tracks: 2,
         used_tracks: 2,
         unused_tracks: 0,
     },
 );
 assignAttributes([[ind63Bmt63N, ind63Bmt63S]], {
-    lines: [Line.IND_63RD_STREET_LINE, Line.BMT_63RD_STREET_LINE],
+    line: Line.IND_63RD_STREET_LINE,
     total_tracks: 4,
     used_tracks: 4,
     unused_tracks: 0,
 });
+assignAttributesAccumulate([[ind63Bmt63N, ind63Bmt63S]], {line: Line.BMT_63RD_STREET_LINE});
 assignAttributesToLine(Line.IND_63RD_STREET_LINE, {
     division: Division.B,
     signaling: SignalingType.BLOCK,
@@ -497,10 +528,15 @@ assignAttributesToLine(Line.IND_63RD_STREET_LINE, {visible: true});
 
 for (const segment of Object.values(trackData).filter((s) => s.visible)) {
     // Exclude service segment as not all segments have service
-    for (const attribute of ["lines", "total_tracks", "used_tracks", "unused_tracks", "opened", "obf", "type", "division", "signaling"]) {
+    for (const attribute of ["line", "total_tracks", "used_tracks", "unused_tracks", "opened", "obf", "type", "division", "signaling"]) {
         if (!Object.hasOwn(segment, attribute)) {
             throw new Error(`Segment ${segment.id} missing attribute ${attribute}`);
         }
+    }
+    // Each segment guaranteed to only have one service segment
+    // TODO when adding astoria line: consider changing this to array attribute. Would only require changing code in a few places and would make things a little less messy.
+    if (segment.service_segment !== undefined) {
+        segment.service_segment = segment.service_segment[0];
     }
 }
 

@@ -357,7 +357,7 @@ function TrackAttribute(attribute, name, visible, options, discrete) {
         throw new Error(`Bucket not found for ${attribute} ${value}`);
     };
     // Return opacity as I might want to use this later for service highlighting. TODO If I decide not to use, remove and always set to 1.
-    this.getColor = (bucket) => ({stroke: bucket === null ? "#9c9c9c" : this.colors[bucket], opacity: "1"});
+    this.getColor = (bucket) => (bucket === null ? "#9c9c9c" : this.colors[bucket]);
 }
 
 const getTerminalKey = (direction, type) => `${direction}${type}`;

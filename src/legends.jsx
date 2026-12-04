@@ -100,8 +100,13 @@ const getMiles = (num) => {
 };
 
 function TrackLegend({data, setHighlightValue}) {
-    const {name, colors, hiddenLabels, setHiddenLabel, highlightLengths} = data;
-    const total = Math.sumPrecise(Object.values(highlightLengths));
+    const {
+        name,
+        colors,
+        hiddenLabels,
+        setHiddenLabel,
+        highlightLengths: {total, ...highlightLengths},
+    } = data;
     const percentages = Object.fromEntries(Object.entries(highlightLengths).map(([bucket, length]) => [bucket, length / total]));
     return (
         <Legend
@@ -159,7 +164,7 @@ function PlatformSetLegend({data, stopsCount}) {
 }
 
 function PlatformSetSvgChild({color, size}) {
-    return <DotEllipse fill={color} rx={size} ry={size} cx="50%" cy="50%" />;
+    return <DotEllipse fill={color} r={size} cx="50%" cy="50%" />;
 }
 
 // TODO Consider laying the circles directly on top of one another

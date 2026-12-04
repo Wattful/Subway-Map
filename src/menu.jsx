@@ -92,11 +92,13 @@ function Menu({
                     <Sized as="label" {...menuMargin}>
                         Track Highlight
                     </Sized>
-                    <select onChange={(event) => setAttribute(TRACK_ATTRIBUTES_NAME_MAP?.[event.target.value]?.attribute)}>
+                    <select onChange={(event) => setAttribute(TRACK_ATTRIBUTES_NAME_MAP?.[event.target.value]?.attribute ?? null)}>
                         {[{attribute: null, name: "None", visible: true}, ...Object.values(TRACK_ATTRIBUTES)]
                             .filter(({visible}) => visible)
                             .map(({attribute: att, name}) => (
-                                <option key={att} selected={att === attribute}>
+                                // When refreshing the page, this will not load with the correct value selected.
+                                // I think this is a bug with the default select element, and will be fixed when I migrate to a custom component.
+                                <option key={name} selected={att === attribute}>
                                     {name}
                                 </option>
                             ))}

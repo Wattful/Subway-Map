@@ -96,31 +96,11 @@ forEachCoord(stationsFeatures, (x, y, feature) => {
 
 // Rename relevant data and discard irrelevant data
 trackOutputFeatures = trackOutputFeatures.map(({type, properties, geometry}) => {
-    const {SEGMENTID: id, ROW_TYPE: tracktype} = properties;
+    const {SEGMENTID: id} = properties;
     return {
         type,
         properties: {
             id,
-            tracktype: {
-                1: "Underground",
-                2: "Elevated",
-                3: "At-Grade",
-                4:
-                    {
-                        353831: "Elevated",
-                        8107744: "Elevated",
-                        8103031: "At-Grade",
-                        8103028: "At-Grade",
-                        263022: "At-Grade",
-                        324328: "At-Grade",
-                        8103639: "At-Grade",
-                        8103638: "At-Grade",
-                    }[id] ?? "Open Cut",
-                5: "Open Cut",
-                6: "Embankment",
-                7: "Elevated",
-                8: "Underground",
-            }[tracktype],
         },
         geometry,
     };
@@ -155,9 +135,9 @@ const createFillerSegment = (vertex1, vertex2, newSegmentID, properties) => {
 
 // TODO Need to add south ferry 1 station
 // Crosstown line/QBL
-createFillerSegment([-8231376.925070595, 4975037.975411263], [-8231154.608204795, 4975149.601498582], 1, {tracktype: "Underground"});
+createFillerSegment([-8231376.925070595, 4975037.975411263], [-8231154.608204795, 4975149.601498582], 1);
 // Nassau st line/Montague st tunnel
-createFillerSegment([-8238888.122288354, 4969115.110719187], [-8238844.668789842, 4968223.565520624], 2, {tracktype: "Underground"});
+createFillerSegment([-8238888.122288354, 4969115.110719187], [-8238844.668789842, 4968223.565520624], 2);
 
 // Duplicate segment on eastern pkwy line and new lots line yard tracks
 const segmentsToExclude = new Set([8102331, 8106931, 8106933, 8106936, 8106930, 8106934, 8106935, 8106932, 8106937]);
