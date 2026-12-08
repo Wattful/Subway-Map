@@ -323,11 +323,18 @@ function Miscellaneous(description) {
     this.description = description;
 }
 
-function TrackAttribute(attribute, name, visible, options, discrete) {
+function TrackAttribute(attribute, name, visible, options, discrete, subOptions = {}) {
     this.attribute = attribute;
     this.name = name;
     this.visible = visible;
     this.options = options;
+    this.subOptions = subOptions;
+    this.reverseSubOptions = Object.entries(subOptions).reduce((acc, [key, val]) => {
+        for (const v of val) {
+            acc[v] = key;
+        }
+        return acc;
+    }, {});
     // TODO absolutely need to replace this as it's confusing
     const highlightColors = ["#a7a9ac", "#0039a6", "#ff6319", "#6cbe45", "#996633", "#fccc0a", "#ee352e", "#00933c", "#b933ad", "#00add00", "#808183"];
     if (discrete) {

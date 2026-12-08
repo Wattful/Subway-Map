@@ -292,7 +292,6 @@ assignAttributes([[jamaicaN, jamaicaMyrtleAv, jamaicaS]], {
     type: StructureType.ELEVATED,
     division: Division.B,
     signaling: SignalingType.BLOCK,
-    obf: Company.BMT,
 });
 assignAttributes([[jamaica2to3Track, jamaicaMyrtleAv]], {total_tracks: 3, used_tracks: 2, unused_tracks: 1});
 assignAttributes([[jamaicaMyrtleAv, jamaica3to2Track]], {total_tracks: 3, used_tracks: 3, unused_tracks: 0});
@@ -312,6 +311,10 @@ assignAttributes([[jamaicaMyrtleAv, jamaicaMyrtleAvS]], {service_segment: "J4"})
 assignAttributes([[jamaicaMyrtleAvS, jamaicaMarcyAvN]], {service_segment: "J5"});
 assignAttributes([[jamaicaMarcyAvN, jamaicaS]], {service_segment: "J6"});
 assignAttributesToLineRemainder(Line.BMT_JAMAICA_LINE, {service_segment: "J1"});
+assignAttributes([[jamaicaN, jamaicaCypressHillsN]], {obf: Company.BMT});
+assignAttributes([[jamaica3to2Track, jamaicaS]], {obf: Company.BMT});
+assignAttributesToLineRemainder(Line.BMT_JAMAICA_LINE, {obf: Company.BER});
+
 assignAttributesToLine(Line.BMT_JAMAICA_LINE, {visible: true});
 
 const myrtleN = [null, 8107884];
@@ -323,7 +326,6 @@ assignAttributes([[myrtleN, myrtleS]], {
     line: Line.BMT_MYRTLE_AVENUE_LINE,
     division: Division.B,
     signaling: SignalingType.BLOCK,
-    obf: Company.BMT,
     total_tracks: 2,
     used_tracks: 2,
     unused_tracks: 0,
@@ -334,6 +336,8 @@ assignAttributesToLineRemainder(Line.BMT_MYRTLE_AVENUE_LINE, {type: StructureTyp
 assignAttributes([[myrtleN, myrtleBroadwayConnectionS]], {opened: DateTime.fromObject({year: 1914, month: 7, day: 29})});
 assignAttributes([[myrtleBroadwayConnectionS, myrtleWyckoffN]], {opened: DateTime.fromObject({year: 1889, month: 4, day: 27})});
 assignAttributesToLineRemainder(Line.BMT_MYRTLE_AVENUE_LINE, {opened: DateTime.fromObject({year: 1915, month: 2, day: 22})});
+assignAttributes([[myrtleBroadwayConnectionS, myrtleWyckoffN]], {obf: Company.BER});
+assignAttributesToLineRemainder(Line.BMT_MYRTLE_AVENUE_LINE, {obf: Company.BMT});
 assignAttributesToLine(Line.BMT_MYRTLE_AVENUE_LINE, {visible: true});
 
 const nassauN = [null, 308228];

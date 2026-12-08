@@ -126,7 +126,6 @@ const ServiceDirection = Enum({
 const Division = Enum({
     A: "A",
     B: "B",
-    BOTH: "Both",
 });
 
 const SignalingType = Enum({
@@ -136,11 +135,13 @@ const SignalingType = Enum({
 
 const Company = Enum({
     IRT: "Interborough Rapid Transit Company",
-    BMT: "Brooklyn-Manhattan Transit Corporation",
     IND: "Independent Subway System",
+    BMT_PARENT: "Brooklyn-Manhattan Transit Corporation (and acquired companies)", // Should never be assigned directly to track
+    BMT: "Brooklyn-Manhattan Transit Corporation",
     LIRR: "Long Island Rail Road",
     NYWB: "New York, Westchester, and Boston Railway",
     MTA: "New York City Subway",
+    BER: "Brooklyn Elevated Railroad",
 });
 
 const ServiceTimeComponent = Enum({

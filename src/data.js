@@ -2424,8 +2424,8 @@ for (const platformSet of Object.values(PLATFORM_SETS)) {
     }
 }
 
-const selfPointingTrackAttributeObject = (attribute, name, visible, options, discrete) => ({
-    [attribute]: new TrackAttribute(attribute, name, visible, options, discrete),
+const selfPointingTrackAttributeObject = (attribute, name, visible, options, discrete, subOptions) => ({
+    [attribute]: new TrackAttribute(attribute, name, visible, options, discrete, subOptions),
 });
 
 const TRACK_ATTRIBUTES = {
@@ -2454,7 +2454,7 @@ const TRACK_ATTRIBUTES = {
         ],
         false,
     ),
-    ...selfPointingTrackAttributeObject("obf", "Originally Built For", true, Object.values(Company), true),
+    ...selfPointingTrackAttributeObject("obf", "Built For", true, Object.values(Company), true, {[Company.BMT_PARENT]: [Company.BMT, Company.BER]}),
     ...selfPointingTrackAttributeObject("type", "Track Type", true, Object.values(StructureType), true),
     ...selfPointingTrackAttributeObject("division", "Division", true, Object.values(Division), true),
     ...selfPointingTrackAttributeObject("signaling", "Signaling Type", true, Object.values(SignalingType), true),

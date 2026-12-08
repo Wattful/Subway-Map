@@ -141,7 +141,7 @@ function SubwayMap({}) {
             }
             setRawVal(value);
         };
-        const rawTokens = rawVal === null ? [] : rawVal.split(",");
+        const rawTokens = rawVal === null ? [] : rawVal.split("+");
         const retVal = [];
         for (let i = 0; i < parses.length; i++) {
             const {parse, serialize} = parses[i];
@@ -153,9 +153,9 @@ function SubwayMap({}) {
                     const serializedValue = serialize(value);
                     let newValue;
                     if (serializedValue === null) {
-                        newValue = i === 0 ? null : searchParams.get(key).split(",", i).join(",");
+                        newValue = i === 0 ? null : searchParams.get(key).split("+", i).join("+");
                     } else {
-                        newValue = `${i === 0 ? "" : `${searchParams.get(key).split(",", i).join(",")},`}${serializedValue}`;
+                        newValue = `${i === 0 ? "" : `${searchParams.get(key).split("+", i).join("+")}+`}${serializedValue}`;
                     }
                     setAndOverwrite(newValue);
                 },
@@ -310,6 +310,14 @@ function SubwayMap({}) {
             : null;
 
     const highlightLengths = {};
+    const updateHighlightLengths = (bucket, length) => {
+        if (highlightLengths[bucket] === undefined) {
+            highlightLengths[bucket] = length;
+        } else {
+            // TODO could use sumPrecise, but probably not necessary
+            highlightLengths[bucket] += length;
+        }
+    };
 
     // 1. Filter to only visible segments
     // 2. Add information related to highlight/shadow to all segments
@@ -333,28 +341,29 @@ function SubwayMap({}) {
                 attributes.service = segmentServiceLabel ? [segmentServiceLabel.type] : [null];
             }
             const segmentHiglightBuckets = attributes[highlight.attribute]?.map((value) => highlight.getBucket(value));
+            let highlightShadow = false;
+            let drawSegment = true;
             if (segmentHiglightBuckets !== null) {
                 for (const bucket of segmentHiglightBuckets) {
-                    if (highlightLengths[bucket] === undefined) {
-                        highlightLengths[bucket] = segment.length;
-                    } else {
-                        // TODO could use sumPrecise, but probably not necessary
-                        highlightLengths[bucket] += segment.length;
+                    updateHighlightLengths(bucket, segment.length);
+                    // TODO: This is the simple implementation. A more complicated but potentially better implementation would be to have the subcompanies in a dropdown which is expanded by default.
+                    if (highlight.reverseSubOptions[bucket] !== undefined) {
+                        updateHighlightLengths(highlight.reverseSubOptions[bucket], segment.length);
+                    }
+                    if (bucket !== null && (bucket === highlight.highlightValue || highlight.reverseSubOptions[bucket] === highlight.highlightValue)) {
+                        highlightShadow = true;
+                    }
+                    if (highlightHiddenLabels.has(bucket) || highlightHiddenLabels.has(highlight.reverseSubOptions[bucket])) {
+                        drawSegment = false;
                     }
                 }
-                if (highlightLengths.total === undefined) {
-                    highlightLengths.total = segment.length;
-                } else {
-                    highlightLengths.total += segment.length;
-                }
+                updateHighlightLengths("total", segment.length);
             }
             return {
                 ...segment,
-                useShadow:
-                    segment.line.includes(lineHover) ||
-                    (segmentHiglightBuckets !== null && highlight.highlightValue !== null && segmentHiglightBuckets.includes(highlight.highlightValue)),
+                useShadow: segment.line.includes(lineHover) || highlightShadow,
                 highlightColors: segmentHiglightBuckets?.map((bucket) => highlight.getColor(bucket)),
-                drawSegment: new Set(segmentHiglightBuckets).difference(new Set(highlightHiddenLabels)).size > 0,
+                drawSegment,
             };
         });
     if (highlight) {

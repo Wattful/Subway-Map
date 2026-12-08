@@ -103,15 +103,30 @@ function TrackLegend({data, setHighlightValue}) {
     const {
         name,
         colors,
+        subOptions,
         hiddenLabels,
         setHiddenLabel,
         highlightLengths: {total, ...highlightLengths},
     } = data;
     const percentages = Object.fromEntries(Object.entries(highlightLengths).map(([bucket, length]) => [bucket, length / total]));
+    const subEntries = new Set();
+    const sortedEntries = [];
+    for (const entry of Object.keys(colors)) {
+        if (sortedEntries.includes(entry)) {
+            continue;
+        }
+        sortedEntries.push(entry);
+        if (subOptions[entry] !== undefined) {
+            sortedEntries.push(...subOptions[entry]);
+            for (const se of subOptions[entry]) {
+                subEntries.add(se);
+            }
+        }
+    }
     return (
         <Legend
             name={name}
-            entries={[...Object.keys(colors), "Total"]}
+            entries={[...sortedEntries, "Total"]}
             onTrMouseEnter={(option) => {
                 setHighlightValue(option);
             }}
@@ -119,7 +134,7 @@ function TrackLegend({data, setHighlightValue}) {
                 setHighlightValue(null);
             }}
             // eslint-disable-next-line react/no-unstable-nested-components
-            SvgChild={({entry}) => (entry === "Total" ? () => null : <TrackSvgChild color={colors[entry]} />)}
+            SvgChild={({entry}) => (entry === "Total" || subOptions[entry] !== undefined ? () => null : <TrackSvgChild color={colors[entry]} />)}
             getSvgDimensions={() => ({w: "30px", h: "20px"})}
             leftCells={[
                 // eslint-disable-next-line react/no-unstable-nested-components
