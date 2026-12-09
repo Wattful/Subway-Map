@@ -134,14 +134,12 @@ function TrackLegend({data, setHighlightValue}) {
                 setHighlightValue(null);
             }}
             // eslint-disable-next-line react/no-unstable-nested-components
-            SvgChild={({entry}) => (entry === "Total" || subOptions[entry] !== undefined ? () => null : <TrackSvgChild color={colors[entry]} />)}
+            SvgChild={({entry}) => (entry === "Total" || subOptions[entry] !== undefined ? null : <TrackSvgChild color={colors[entry]} />)}
             getSvgDimensions={() => ({w: "30px", h: "20px"})}
             leftCells={[
                 // eslint-disable-next-line react/no-unstable-nested-components
                 ({entry}) =>
-                    entry === "Total" ? (
-                        () => null
-                    ) : (
+                    entry === "Total" ? null : (
                         <input
                             type="checkbox"
                             checked={!hiddenLabels.has(entry)}

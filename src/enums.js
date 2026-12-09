@@ -144,6 +144,13 @@ const Company = Enum({
     BER: "Brooklyn Elevated Railroad",
 });
 
+const Borough = Enum({
+    BRONX: "The Bronx",
+    BROOKLYN: "Brooklyn",
+    MANHATTAN: "Manhattan",
+    QUEENS: "Queens",
+});
+
 const ServiceTimeComponent = Enum({
     ALL_TIMES: "all times",
     WEEKDAYS: "weekdays",
@@ -194,6 +201,7 @@ export {
     Division,
     SignalingType,
     Company,
+    Borough,
     ServiceTimeComponent,
     ServiceTimeType,
 };

@@ -1,5 +1,5 @@
 import {DateTime} from "luxon";
-import {Line, StructureType, Division, SignalingType, Company} from "./enums.js";
+import {Line, StructureType, Division, SignalingType, Company, Borough} from "./enums.js";
 import trackData from "./track.json";
 import stationsData from "./stations.json";
 
@@ -116,13 +116,18 @@ function assignAttributesToLineRemainder(line, attrs) {
 // Queens Boulevard Line
 const queensBlvdN = [null, 8103225];
 const queensBlvd169StN = [8102439, 8102844];
+const queensBlvdHillsideAvVanWyck = [8104056, 8104057];
 const queensBlvdArcherAv = [8104061, 8104062];
+const queensBlvdVanWyckQueensBlvd = [8104562, 8102866];
 const queensBlvdUnionTpkN = [257958, 8102878];
 const queensBlvd75AvS = [8102893, 8102892];
 const queensBlvd71AvN = [8100578, 239450];
+const queensBlvdQueensBlvdS = [8102920, 8104066];
+const queensBlvdBroadwayN = [8104071, 8102129];
 const queensBlvdRooseveltAvN = [8101155, 8103190];
 const queensBlvdNSplitS = [8104112, null];
 const queensBlvdLocalSplitN = [null, 8102522];
+const queensBlvdBroadwaySteinwaySt = [8104258, 8103212];
 const queensBlvdExpressSplitN = [null, 8104111];
 const queensBlvdLocalSplitS = [8103177, null];
 const queensBlvdExpressSplitS = [8102200, null];
@@ -134,6 +139,9 @@ const queensBlvdAstoriaS = [8104073, 8103229];
 const queensBlvdQueensPlazaS = [8100848, 8100492];
 const queensBlvdBroadway = [8100255, 254857];
 const queensBlvdCrosstown = [8103160, 254711];
+const queensBlvd44thDrS = [8100735, 263334];
+const queensBlvdQueensManhattan = [8104483, 8104484];
+const queensBlvd53rdStN = [8104487, 8102256];
 const queensBlvdSixthAvE = [271352, 8103489];
 const queensBlvdSixthAvW = [8104491, 269864];
 const queensBlvdEighthAv = [8103486, 8103491];
@@ -153,8 +161,6 @@ assignAttributes(
 );
 assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {line: Line.BMT_ASTORIA_LINE});
 assignAttributesAccumulate([[queensBlvdSixthAvW, queensBlvdEighthAv]], {line: Line.IND_SIXTH_AVENUE_LINE});
-
-// TODO lol
 assignAttributes([[queensBlvdN, queensBlvdArcherAv]], {total_tracks: 4, used_tracks: 2, unused_tracks: 2});
 assignAttributes(
     [
@@ -168,24 +174,19 @@ assignAttributes(
 assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdQueensPlazaN]], {total_tracks: 3, used_tracks: 2, unused_tracks: 1});
 assignAttributesAccumulate([[queensBlvdQueensPlazaN, queensBlvdAstoriaS]], {total_tracks: 2, used_tracks: 2, unused_tracks: 0});
 assignAttributesToLineRemainder(Line.IND_QUEENS_BOULEVARD_LINE, {total_tracks: 2, used_tracks: 2, unused_tracks: 0});
-
-// TODO was astoria line opened earlier?
 assignAttributes([[queensBlvdN, queensBlvd169StN]], {opened: DateTime.fromObject({year: 1950, month: 12, day: 10})});
 assignAttributes([[queensBlvd169StN, queensBlvdArcherAv, queensBlvdUnionTpkN]], {opened: DateTime.fromObject({year: 1937, month: 4, day: 24})});
 assignAttributes([[queensBlvdUnionTpkN, queensBlvdRooseveltAvN]], {opened: DateTime.fromObject({year: 1936, month: 12, day: 31})});
 assignAttributesToLineRemainder(Line.IND_QUEENS_BOULEVARD_LINE, {opened: DateTime.fromObject({year: 1933, month: 8, day: 19})});
 assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {opened: DateTime.fromObject({year: 1917, month: 2, day: 1})});
-
 assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {obf: Company.IND});
 assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {obf: Company.BMT});
 assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {type: StructureType.UNDERGROUND});
 assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {type: StructureType.ELEVATED});
 assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {division: Division.B});
-
 assignAttributes([[queensBlvdN, queensBlvdArcherAv, queensBlvdUnionTpkN]], {signaling: SignalingType.BLOCK});
 assignAttributesToLineRemainder(Line.IND_QUEENS_BOULEVARD_LINE, {signaling: SignalingType.COMMUNICATION_BASED});
 assignAttributesAccumulate([[queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS]], {signaling: SignalingType.BLOCK});
-
 // 179th st - archer av junction
 assignAttributes([[queensBlvdN, queensBlvdArcherAv]], {service_segment: "QB1"});
 // Archer av junction - after 75 av
@@ -221,7 +222,36 @@ assignAttributes([[queensBlvdSixthAvE, queensBlvdSixthAvW]], {service_segment: "
 assignAttributes([[queensBlvdSixthAvW, queensBlvdEighthAv]], {service_segment: "QB6A"});
 // 8th av s junction
 assignAttributes([[queensBlvdEighthAv, queensBlvdS]], {service_segment: "QB13"});
-
+assignAttributes([[queensBlvdN, queensBlvdHillsideAvVanWyck]], {row: "Hillside Avenue"});
+assignAttributes([[queensBlvdHillsideAvVanWyck, queensBlvdArcherAv, queensBlvdVanWyckQueensBlvd]], {row: "Van Wyck Expressway"});
+assignAttributes([[queensBlvdVanWyckQueensBlvd, queensBlvdQueensBlvdS]], {row: "Queens Boulevard"});
+assignAttributes(
+    [
+        [queensBlvdBroadwayN, queensBlvdNSplitS],
+        [queensBlvdLocalSplitN, queensBlvdBroadwaySteinwaySt],
+    ],
+    {row: "Broadway (Queens)"},
+);
+assignAttributes([[queensBlvdBroadwaySteinwaySt, queensBlvdLocalSplitS]], {row: "Steinway Street"});
+assignAttributes(
+    [
+        [queensBlvdExpressSplitN, queensBlvdExpressSplitS],
+        [queensBlvdSSplitN, queensBlvdAstoriaN, queensBlvdAstoria63rdSt, queensBlvdAstoriaS],
+    ],
+    {row: "Northern Boulevard"},
+);
+assignAttributes([[queensBlvdAstoriaS, queensBlvdBroadway, queensBlvdCrosstown]], {row: "Jackson Avenue"});
+assignAttributes([[queensBlvdCrosstown, queensBlvd44thDrS]], {row: "44th Drive"});
+assignAttributes([[queensBlvd44thDrS, queensBlvd53rdStN]], {row: "53rd Street Tunnel"});
+assignAttributes([[queensBlvd53rdStN, queensBlvdSixthAvE, queensBlvdSixthAvW, queensBlvdEighthAv]], {row: "53rd Street"});
+assignAttributes(
+    [
+        [queensBlvdQueensManhattan, queensBlvdSixthAvE, queensBlvdSixthAvW, queensBlvdEighthAv],
+        [queensBlvdEighthAv, queensBlvdS],
+    ],
+    {borough: Borough.MANHATTAN},
+);
+assignAttributesToLineRemainder(Line.IND_QUEENS_BOULEVARD_LINE, {borough: Borough.QUEENS});
 assignAttributesToLine(Line.IND_QUEENS_BOULEVARD_LINE, {visible: true});
 
 const archerAvN = [null, 8102840];
@@ -242,6 +272,7 @@ assignAttributes([[archerAvN, indBmtArcherAvS]], {
     division: Division.B,
     signaling: SignalingType.BLOCK,
     service_segment: "AA1",
+    borough: Borough.QUEENS,
 });
 assignAttributesAccumulate([[archerAvN, indBmtArcherAvS]], {line: Line.BMT_ARCHER_AVENUE_LINE});
 assignAttributes([[indArcherAvJunction, indArcherAvS]], {
@@ -255,6 +286,8 @@ assignAttributes([[indArcherAvJunction, indArcherAvS]], {
     division: Division.B,
     signaling: SignalingType.BLOCK,
     service_segment: "AA2",
+    row: "Van Wyck Expressway",
+    borough: Borough.QUEENS,
 });
 assignAttributes([[bmtArcherAvJunction, bmtArcherAvS]], {
     line: Line.BMT_ARCHER_AVENUE_LINE,
@@ -266,16 +299,28 @@ assignAttributes([[bmtArcherAvJunction, bmtArcherAvS]], {
     division: Division.B,
     signaling: SignalingType.BLOCK,
     service_segment: "J1",
+    borough: Borough.QUEENS,
 });
 assignAttributes([[bmtArcherAvJunction, bmtArcherAvUndergroundElevated]], {type: StructureType.UNDERGROUND});
 assignAttributes([[bmtArcherAvUndergroundElevated, bmtArcherAvS]], {type: StructureType.ELEVATED});
+assignAttributes(
+    [
+        [archerAvN, indBmtArcherAvS],
+        [bmtArcherAvJunction, bmtArcherAvUndergroundElevated],
+    ],
+    {row: "Archer Avenue"},
+);
 assignAttributesToLine(Line.IND_ARCHER_AVENUE_LINE, {visible: true});
 assignAttributesToLineRemainder(Line.BMT_ARCHER_AVENUE_LINE, {visible: true});
 
 const jamaicaN = [null, 8102848];
 const jamaica111thStN = [8100219, 8102674];
+const jamaicaQueensBrooklyn = [8100466, 8100479];
 const jamaicaCypressHillsN = [8102346, 8102680];
+const jamaicaJamaicaAvCrescentSt = [8102679, 8102682];
+const jamaicaCrescentStFultonSt = [8102684, 8102685];
 const jamaicaFultonSt = [8102344, 8101895]; // TODO how/why is this used?
+const jamaicaFultonStBroadway = [8102688, 8102690];
 const jamaica2to3Track = [8102931, 8102930];
 const jamaicaVanSiclenAvN = [8100645, 8101152];
 const jamaicaCanarsie = [8102928, 8103982]; // and this?
@@ -314,12 +359,19 @@ assignAttributesToLineRemainder(Line.BMT_JAMAICA_LINE, {service_segment: "J1"});
 assignAttributes([[jamaicaN, jamaicaCypressHillsN]], {obf: Company.BMT});
 assignAttributes([[jamaica3to2Track, jamaicaS]], {obf: Company.BMT});
 assignAttributesToLineRemainder(Line.BMT_JAMAICA_LINE, {obf: Company.BER});
-
+assignAttributes([[jamaicaN, jamaicaJamaicaAvCrescentSt]], {row: "Jamaica Avenue"});
+assignAttributes([[jamaicaJamaicaAvCrescentSt, jamaicaCrescentStFultonSt]], {row: "Crescent Street"});
+assignAttributes([[jamaicaCrescentStFultonSt, jamaicaFultonStBroadway]], {row: "Fulton Street"});
+assignAttributes([[jamaicaFultonStBroadway, jamaicaMyrtleAv, jamaica3to2Track]], {row: "Broadway (Brooklyn)"});
+assignAttributes([[jamaica3to2Track, jamaicaS]], {row: "Williamsburg Bridge"});
+assignAttributes([[jamaicaN, jamaicaQueensBrooklyn]], {borough: Borough.QUEENS});
+assignAttributesToLineRemainder(Line.BMT_JAMAICA_LINE, {borough: Borough.BROOKLYN});
 assignAttributesToLine(Line.BMT_JAMAICA_LINE, {visible: true});
 
 const myrtleN = [null, 8107884];
 const myrtleBroadwayConnectionS = [8107885, 8104711];
 const myrtleWyckoffN = [8102702, 8102704];
+const myrtlePalmettoStS = [8104713, 8104016];
 const myrtleFreshPondS = [8107876, 8107877];
 const myrtleS = [8104026, null];
 assignAttributes([[myrtleN, myrtleS]], {
@@ -338,12 +390,20 @@ assignAttributes([[myrtleBroadwayConnectionS, myrtleWyckoffN]], {opened: DateTim
 assignAttributesToLineRemainder(Line.BMT_MYRTLE_AVENUE_LINE, {opened: DateTime.fromObject({year: 1915, month: 2, day: 22})});
 assignAttributes([[myrtleBroadwayConnectionS, myrtleWyckoffN]], {obf: Company.BER});
 assignAttributesToLineRemainder(Line.BMT_MYRTLE_AVENUE_LINE, {obf: Company.BMT});
+assignAttributes([[myrtleWyckoffN, myrtlePalmettoStS]], {row: "Palmetto Street"});
+assignAttributes([[myrtleN, myrtleWyckoffN]], {borough: Borough.BROOKLYN, row: "Myrtle Avenue"});
+assignAttributesToLineRemainder(Line.BMT_MYRTLE_AVENUE_LINE, {borough: Borough.QUEENS});
 assignAttributesToLine(Line.BMT_MYRTLE_AVENUE_LINE, {visible: true});
 
 const nassauN = [null, 308228];
 const nassauElevatedUnderground = [333941, 8103384];
 const nassauEssexS = [8103383, 8101497];
+const nassauDelanceyStKenmareSt = [8101866, 275254];
+const nassauKenmareStCentreSt = [328144, 328145];
+const nassauCentreStS = [8100773, 8103359];
 const nassauChambersS = [8103882, 8103883];
+const nassauNassauStN = [8103355, 313276];
+const nassauNassauStBroadSt = [8103309, 8103307];
 const nassauBroadS = [8103307, 2];
 const nassauS = [2, null];
 assignAttributes([[nassauN, nassauEssexS, nassauS]], {
@@ -351,6 +411,7 @@ assignAttributes([[nassauN, nassauEssexS, nassauS]], {
     division: Division.B,
     signaling: SignalingType.BLOCK,
     obf: Company.BMT,
+    borough: Borough.MANHATTAN,
 });
 assignAttributes([[nassauN, nassauElevatedUnderground]], {
     type: StructureType.ELEVATED,
@@ -381,6 +442,12 @@ assignAttributes([[nassauEssexS, nassauChambersS]], {opened: DateTime.fromObject
 assignAttributes([[nassauChambersS, nassauS]], {opened: DateTime.fromObject({year: 1931, month: 5, day: 29})});
 assignAttributes([[nassauN, nassauEssexS]], {service_segment: "NS1"});
 assignAttributes([[nassauEssexS, nassauBroadS]], {service_segment: "NS2"});
+assignAttributes([[nassauN, nassauElevatedUnderground]], {row: "Williamsburg Bridge"});
+assignAttributes([[nassauElevatedUnderground, nassauEssexS, nassauDelanceyStKenmareSt]], {row: "Delancey Street"});
+assignAttributes([[nassauDelanceyStKenmareSt, nassauKenmareStCentreSt]], {row: "Kenmare Street"});
+assignAttributes([[nassauKenmareStCentreSt, nassauCentreStS]], {row: "Centre Street"});
+assignAttributes([[nassauNassauStN, nassauNassauStBroadSt]], {row: "Nassau Street"});
+assignAttributes([[nassauNassauStBroadSt, nassauS]], {row: "Broad Street"});
 assignAttributesToLine(Line.BMT_NASSAU_STREET_LINE, {visible: true});
 
 // TODO add grand st and east broadway branches of sixth av line
@@ -420,6 +487,7 @@ assignAttributesToLineRemainder(Line.IND_SIXTH_AVENUE_LINE, {
     division: Division.B,
     signaling: SignalingType.BLOCK,
     type: StructureType.UNDERGROUND,
+    borough: Borough.MANHATTAN,
 });
 assignAttributes(
     [
@@ -480,10 +548,22 @@ assignAttributes([[sixthMainBranchN, sixthEighthN]], {service_segment: "6A1"});
 assignAttributes([[sixthEighthN, sixthEighthS]], {service_segment: "6A8A"});
 assignAttributes([[sixthEighthS, sixthMainBranchS]], {service_segment: "6A2"});
 assignAttributes([[sixthMBranchN, sixthMBranchS]], {service_segment: "6AM"});
+assignAttributes(
+    [
+        [sixthNBranchN, sixthNBranchS],
+        [sixthMainBranchN, sixthEighthN, sixthEighthS],
+    ],
+    {row: "Sixth Avenue"},
+);
+assignAttributes([[sixthEighthS, sixthMainBranchS]], {row: "Houston Street"});
+assignAttributes([[sixthMBranchN, sixthMBranchS]], {row: "Chrystie Street"});
 assignAttributesToLineRemainder(Line.IND_SIXTH_AVENUE_LINE, {visible: true});
 
 const ind63N = [null, 8103249];
 const ind63QueensbridgeN = [8102158, 8103248];
+const ind6341stAveS = [8101154, 298569];
+const ind63QueensManhattan = [8103567, 258818];
+const ind6363rdStN = [266549, 8103565];
 const ind63Bmt63N = [8100912, 8103505];
 const ind63Bmt63S = [8101547, null];
 const ind63SN = [null, 8104288];
@@ -528,11 +608,16 @@ assignAttributes(
 assignAttributes([[ind63N, ind63Bmt63N]], {service_segment: "I63S1"});
 assignAttributes([[ind63Bmt63N, ind63Bmt63S]], {service_segment: "IB63S"});
 assignAttributes([[ind63SN, ind63SS]], {service_segment: "I63S2"});
+assignAttributes([[ind63N, ind6341stAveS]], {row: "41st Avenue"});
+assignAttributes([[ind6341stAveS, ind6363rdStN]], {row: "63rd Street Tunnel"});
+assignAttributesToLineRemainder(Line.IND_63RD_STREET_LINE, {row: "63rd Street"});
+assignAttributes([[ind63N, ind63QueensManhattan]], {borough: Borough.QUEENS});
+assignAttributesToLineRemainder(Line.IND_63RD_STREET_LINE, {borough: Borough.MANHATTAN});
 assignAttributesToLine(Line.IND_63RD_STREET_LINE, {visible: true});
 
 for (const segment of Object.values(trackData).filter((s) => s.visible)) {
     // Exclude service segment as not all segments have service
-    for (const attribute of ["line", "total_tracks", "used_tracks", "unused_tracks", "opened", "obf", "type", "division", "signaling"]) {
+    for (const attribute of ["line", "total_tracks", "used_tracks", "unused_tracks", "opened", "obf", "type", "division", "signaling", "borough"]) {
         if (!Object.hasOwn(segment, attribute)) {
             throw new Error(`Segment ${segment.id} missing attribute ${attribute}`);
         }

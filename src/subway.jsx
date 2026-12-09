@@ -306,16 +306,16 @@ function SubwayMap({}) {
                       (pattern === null ? setHiddenLabels : setPatternHiddenLabels)(
                           hidden ? (highlightHiddenLabels.delete(label), highlightHiddenLabels) : highlightHiddenLabels.add(label),
                       ),
+                  highlightLengths: {},
               }
             : null;
 
-    const highlightLengths = {};
     const updateHighlightLengths = (bucket, length) => {
-        if (highlightLengths[bucket] === undefined) {
-            highlightLengths[bucket] = length;
+        if (highlight.highlightLengths[bucket] === undefined) {
+            highlight.highlightLengths[bucket] = length;
         } else {
             // TODO could use sumPrecise, but probably not necessary
-            highlightLengths[bucket] += length;
+            highlight.highlightLengths[bucket] += length;
         }
     };
 
@@ -366,9 +366,6 @@ function SubwayMap({}) {
                 drawSegment,
             };
         });
-    if (highlight) {
-        highlight.highlightLengths = highlightLengths;
-    }
 
     // Map from station on route to whether service stops at that station
     const stopsMap =
@@ -530,7 +527,7 @@ function SubwayMap({}) {
                 </AbsolutePositioned>
             )}
             <MenuContainer>
-                <MenuFlexContainer flexDirection="row" alignItems="flex-start">
+                <MenuFlexContainer flexdirection="row" alignitems="flex-start">
                     <Menu
                         showMenu={showMenu}
                         setShowMenu={setShowMenu}
@@ -607,10 +604,10 @@ function TrackSegmentSvg({id, d, baseWidth, highlightColors, useShadow, setLineH
                 <defs>
                     <linearGradient id={gradientId} spreadMethod="repeat" gradientUnits="userSpaceOnUse" x1="0" x2={strokes.length * 5}>
                         {strokes.map((stroke, index) => (
-                            <>
+                            <React.Fragment key={stroke}>
                                 <stop offset={`${(index / strokes.length) * 100}%`} stopColor={stroke} />
                                 <stop offset={`${((index + 1) / strokes.length) * 100}%`} stopColor={stroke} />
-                            </>
+                            </React.Fragment>
                         ))}
                     </linearGradient>
                 </defs>

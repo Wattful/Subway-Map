@@ -68,6 +68,7 @@ function ServiceFocus({servicesInformation, selected, setHover, setSelect, close
                                 const isSelected = selected.subservice === serviceIndex && selected.pattern === patternIndex;
                                 const child = (
                                     <div
+                                        key={serviceDescription}
                                         onMouseEnter={() => {
                                             setHover(serviceIndex, patternIndex);
                                         }}

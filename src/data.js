@@ -13,6 +13,7 @@ import {
     Company,
     ServiceTimeComponent,
     ServiceTimeType,
+    Borough,
 } from "./enums.js";
 import {
     Track,
@@ -2458,6 +2459,7 @@ const TRACK_ATTRIBUTES = {
     ...selfPointingTrackAttributeObject("type", "Track Type", true, Object.values(StructureType), true),
     ...selfPointingTrackAttributeObject("division", "Division", true, Object.values(Division), true),
     ...selfPointingTrackAttributeObject("signaling", "Signaling Type", true, Object.values(SignalingType), true),
+    ...selfPointingTrackAttributeObject("borough", "Borough", true, Object.values(Borough), true),
     ...selfPointingTrackAttributeObject("service", "Service", false, [null, ...Object.values(TrackType)], true),
 };
 
